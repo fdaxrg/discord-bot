@@ -1,12 +1,11 @@
-const { Client, GatewayIntentBits } = require('discord.js');
+const { Client, GatewayIntentBits, PermissionsBitField } = require('discord.js');
 require('dotenv').config();
 
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent,
-    GatewayIntentBits.GuildMembers
+    GatewayIntentBits.MessageContent
   ]
 });
 
@@ -14,31 +13,19 @@ client.once('ready', () => {
   console.log(`Logged in as ${client.user.tag}`);
 });
 
-client.on('messageCreate', async message => {
+client.on('messageCreate', async (message) => {
   if (message.author.bot) return;
 
-  if (!message.content.startsWith('!bc')) return;
+  if (message.content.startsWith('!announce ')) {
 
-  const text = message.content.slice(3).trim();
-  if (!text) return message.reply("اكتب الرسالة بعد الامر");
-
-  let sent = 0;
-  let failed = 0;
-
-  const members = await message.guild.members.fetch();
-
-  members.forEach(async member => {
-    if (member.user.bot) return;
-
-    try {
-      await member.send(`مرحبا <@${member.id}>\n\n${text}`);
-      sent++;
-    } catch {
-      failed++;
+    if (!message.member.permissions.has(PermissionsBitField.Flags.Administrator)) {
+      return message.reply('ما عندك صلاحية.');
     }
-  });
 
-  message.channel.send(`تم ارسال البرودكاست\nنجح: ${sent}\nفشل: ${failed}`);
+    const msg = message.content.slice(9);
+
+    message.channel.send(`@everyone\n${msg}`);
+  }
 });
 
 client.login(process.env.TOKEN);
